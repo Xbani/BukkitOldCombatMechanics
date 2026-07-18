@@ -144,6 +144,8 @@ old-tool-damage:
   # Damage values are in 1.9+ "actual damage" terms (1 damage = half a heart).
   # In 1.8, the client tooltip showed "+X Attack Damage", where X = (actual_damage - 1) because the base unarmed damage is 1.
   damages:
+    # Spears are capped after charge, critical, potion and enchantment bonuses
+    # to the configured sword damage for the same material.
     # Axe damages
     GOLD_AXE: 4
     WOOD_AXE: 4

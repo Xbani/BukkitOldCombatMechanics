@@ -56,6 +56,7 @@ This file holds always-on repository guidance and routing hints. Detailed workfl
 
 ## Current project state
 
+- In old-tool-damage mode, 26.2 spears retain their configured per-material attack speeds but their final offensive damage is capped to the configured sword damage for the matching material.
 - Paper 1.12 integration tests do not yet run the full fake-player test suite; legacy fake-player work needs a dedicated or version-aware NMS path.
 - Java 8 compatibility is required for main code. Avoid APIs such as records, pattern matching, `Stream.toList()`, and `Set.of`/`List.of` in Java 8-targeted code.
 - Main Java/Kotlin compilation targets Java 8 (`options.release.set(8)`, Kotlin `jvmTarget = 1.8`).

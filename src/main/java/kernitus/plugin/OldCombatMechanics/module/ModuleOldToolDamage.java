@@ -90,6 +90,18 @@ public class ModuleOldToolDamage extends OCMModule {
         final String weaponName = weaponMaterial.name();
         debug("Weapon material: " + weaponMaterial);
 
+        if (weaponName.endsWith("_SPEAR")) {
+            final String swordKey = weaponName.substring(0, weaponName.length() - "_SPEAR".length())
+                    .replace("GOLDEN", "GOLD")
+                    .replace("WOODEN", "WOOD") + "_SWORD";
+            final double swordDamage = WeaponDamages.getDamage(swordKey);
+            if (swordDamage > 0) {
+                event.setMaximumAttackDamage(swordDamage);
+                debug("Capping " + weaponName + " damage to configured " + swordKey + " damage: " + swordDamage, damager);
+            }
+            return;
+        }
+
         if (!isWeapon(weaponMaterial)) return;
 
         final double newWeaponBaseDamage = WeaponDamages.getDamage(weaponMaterial);
