@@ -90,6 +90,8 @@ knockback-messages:
   profile-set: "&2Set active knockback profile to &7%s"
   invalid-profile: "&cPlease specify a valid knockback profile! Available: &7%s"
   usage: "&eYou can use &c/ocm knockback <profile>&e to change the knockback profile (Available: &7%s&e)"
+  details-line1: "&8» &7Horizontal: &e%s &8| &7Vertical: &e%s &8| &7Vertical Limit: &e%s"
+  details-line2: "&8» &7Extra-Horizontal: &e%s &8| &7Extra-Vertical: &e%s"
 
 # ########################
 # COMBAT MODULE SETTINGS

@@ -74,10 +74,12 @@ public class OCMCommandHandler implements CommandExecutor {
 
         if (args.length < 2) {
             final String current = kbModule.getActiveProfileName();
+            final ModulePlayerKnockback.KnockbackProfile profile = kbModule.getActiveProfile();
             Messenger.send(sender,
                     Config.getConfig().getString("knockback-messages.current-profile",
                             "&6&l[OCM]&r &eCurrent knockback profile: &6%s"),
                     current);
+            sendKnockbackDetails(sender, profile);
             Messenger.send(sender,
                     Config.getConfig().getString("knockback-messages.usage",
                             "&6&l[OCM]&r &eUsage: &c/ocm knockback <profile>&e (Available: &6%s&e)"),
@@ -95,10 +97,24 @@ public class OCMCommandHandler implements CommandExecutor {
         }
 
         kbModule.setActiveProfile(targetProfile);
+        final ModulePlayerKnockback.KnockbackProfile active = kbModule.getActiveProfile();
         Messenger.send(sender,
                 Config.getConfig().getString("knockback-messages.profile-set",
                         "&6&l[OCM]&r &aKnockback profile changed to &6%s&a in real-time."),
                 targetProfile);
+        sendKnockbackDetails(sender, active);
+    }
+
+    private void sendKnockbackDetails(CommandSender sender, ModulePlayerKnockback.KnockbackProfile profile) {
+        if (profile == null) return;
+        Messenger.sendNoPrefix(sender,
+                Config.getConfig().getString("knockback-messages.details-line1",
+                        "&8» &7Horizontal: &e%s &8| &7Vertical: &e%s &8| &7Vertical Limit: &e%s"),
+                profile.getHorizontal(), profile.getVertical(), profile.getVerticalLimit());
+        Messenger.sendNoPrefix(sender,
+                Config.getConfig().getString("knockback-messages.details-line2",
+                        "&8» &7Extra-Horizontal: &e%s &8| &7Extra-Vertical: &e%s"),
+                profile.getExtraHorizontal(), profile.getExtraVertical());
     }
 
     private void mode(CommandSender sender, String[] args) {
