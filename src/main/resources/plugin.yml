@@ -29,6 +29,7 @@ permissions:
       oldcombatmechanics.mode.others: true
       oldcombatmechanics.modeset.*: true
       oldcombatmechanics.swordblock: true
+      oldcombatmechanics.knockback: true
   oldcombatmechanics.commands:
     description: Allows the usage of OCM commands
     default: op
@@ -53,4 +54,7 @@ permissions:
     default: op
   oldcombatmechanics.swordblock:
     description: Allows players to block with sword
+    default: op
+  oldcombatmechanics.knockback:
+    description: Allows changing and viewing the active knockback profile
     default: op

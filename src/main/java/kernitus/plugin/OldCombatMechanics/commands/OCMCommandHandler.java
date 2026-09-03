@@ -8,6 +8,8 @@ package kernitus.plugin.OldCombatMechanics.commands;
 import kernitus.plugin.OldCombatMechanics.ModuleLoader;
 import kernitus.plugin.OldCombatMechanics.OCMMain;
 import kernitus.plugin.OldCombatMechanics.api.PlayerModesetChangeEvent;
+import kernitus.plugin.OldCombatMechanics.module.ModulePlayerKnockback;
+import kernitus.plugin.OldCombatMechanics.module.OCMModule;
 import kernitus.plugin.OldCombatMechanics.utilities.Config;
 import kernitus.plugin.OldCombatMechanics.utilities.Messenger;
 import kernitus.plugin.OldCombatMechanics.utilities.storage.PlayerData;
@@ -30,7 +32,7 @@ public class OCMCommandHandler implements CommandExecutor {
     private final OCMMain plugin;
 
     enum Subcommand {
-        reload, mode
+        reload, mode, knockback, kb
     }
 
     public OCMCommandHandler(OCMMain instance) {
@@ -48,6 +50,8 @@ public class OCMCommandHandler implements CommandExecutor {
             Messenger.sendNoPrefix(sender,
                     Config.getConfig().getString("mode-messages.message-usage",
                             "&4ERROR: &rmode-messages.message-usage string missing"));
+        if (checkPermissions(sender, Subcommand.knockback))
+            Messenger.sendNoPrefix(sender, "&eYou can use &c/ocm knockback <profile>&e to change the active knockback profile");
 
         Messenger.sendNoPrefix(sender, ChatColor.DARK_GRAY + Messenger.HORIZONTAL_BAR);
     }
@@ -55,6 +59,46 @@ public class OCMCommandHandler implements CommandExecutor {
     private void reload(CommandSender sender) {
         Config.reload();
         Messenger.sendNoPrefix(sender, "&6&lOldCombatMechanics&e config file reloaded");
+    }
+
+    private void knockback(CommandSender sender, String[] args) {
+        final OCMModule module = ModuleLoader.getConfigurableModule("old-player-knockback");
+        if (!(module instanceof ModulePlayerKnockback)) {
+            Messenger.send(sender, "&cThe knockback module is not available.");
+            return;
+        }
+
+        final ModulePlayerKnockback kbModule = (ModulePlayerKnockback) module;
+        final Set<String> available = kbModule.getAvailableProfileNames();
+        final String availableStr = String.join(", ", available);
+
+        if (args.length < 2) {
+            final String current = kbModule.getActiveProfileName();
+            Messenger.send(sender,
+                    Config.getConfig().getString("knockback-messages.current-profile",
+                            "&6&l[OCM]&r &eCurrent knockback profile: &6%s"),
+                    current);
+            Messenger.send(sender,
+                    Config.getConfig().getString("knockback-messages.usage",
+                            "&6&l[OCM]&r &eUsage: &c/ocm knockback <profile>&e (Available: &6%s&e)"),
+                    availableStr);
+            return;
+        }
+
+        final String targetProfile = args[1].toLowerCase(Locale.ROOT);
+        if (!available.contains(targetProfile)) {
+            Messenger.send(sender,
+                    Config.getConfig().getString("knockback-messages.invalid-profile",
+                            "&6&l[OCM]&r &cInvalid knockback profile! Available profiles: &e%s"),
+                    availableStr);
+            return;
+        }
+
+        kbModule.setActiveProfile(targetProfile);
+        Messenger.send(sender,
+                Config.getConfig().getString("knockback-messages.profile-set",
+                        "&6&l[OCM]&r &aKnockback profile changed to &6%s&a in real-time."),
+                targetProfile);
     }
 
     private void mode(CommandSender sender, String[] args) {
@@ -179,6 +223,10 @@ public class OCMCommandHandler implements CommandExecutor {
                             case mode:
                                 mode(sender, args);
                                 break;
+                            case knockback:
+                            case kb:
+                                knockback(sender, args);
+                                break;
                             default:
                                 throw new CommandNotRecognisedException();
                         }
@@ -201,9 +249,12 @@ public class OCMCommandHandler implements CommandExecutor {
     }
 
     static boolean checkPermissions(CommandSender sender, Subcommand subcommand, boolean sendMessage) {
-        final boolean hasPermission = sender.hasPermission("oldcombatmechanics." + subcommand);
+        final String permName = (subcommand == Subcommand.kb || subcommand == Subcommand.knockback)
+                ? "knockback"
+                : subcommand.toString();
+        final boolean hasPermission = sender.hasPermission("oldcombatmechanics." + permName);
         if (sendMessage && !hasPermission)
-            Messenger.sendNoPrefix(sender, NO_PERMISSION, "oldcombatmechanics." + subcommand);
+            Messenger.sendNoPrefix(sender, NO_PERMISSION, "oldcombatmechanics." + permName);
         return hasPermission;
     }
 }
