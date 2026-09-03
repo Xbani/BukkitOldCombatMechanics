@@ -15,7 +15,6 @@ commands:
   oldcombatmechanics:
    description: OldCombatMechanics's main command
    aliases: [ocm]
-   permission: oldcombatmechanics.commands
    
 permissions:
   oldcombatmechanics.*:
@@ -39,16 +38,20 @@ permissions:
   oldcombatmechanics.mode:
     description: Allows player to use /ocm mode to check own modeset
     default: op
+    children:
+      oldcombatmechanics.commands: true
   oldcombatmechanics.mode.own:
     description: Allows player to use /ocm mode to change own modeset
     default: op
     children:
       oldcombatmechanics.mode: true
+      oldcombatmechanics.commands: true
   oldcombatmechanics.mode.others:
     description: Allows player to use /ocm mode to change other players' modeset
     default: op
     children:
       oldcombatmechanics.mode: true
+      oldcombatmechanics.commands: true
   oldcombatmechanics.modeset.*:
     description: Allows access to all named OCM modesets when mode permissions are enabled
     default: op
@@ -58,3 +61,5 @@ permissions:
   oldcombatmechanics.knockback:
     description: Allows changing and viewing the active knockback profile
     default: op
+    children:
+      oldcombatmechanics.commands: true
