@@ -283,7 +283,7 @@ disable-sword-sweep-particles:
 old-player-knockback:
   # Active knockback profile to use by default.
   # Can be switched dynamically in-game with /ocm knockback <profile>
-  active-profile: "legacy"
+  active-profile: "soup"
 
   # Whether knockback resistance should be enabled (e.g. netherite armour knockback resistance)
   enable-knockback-resistance: false

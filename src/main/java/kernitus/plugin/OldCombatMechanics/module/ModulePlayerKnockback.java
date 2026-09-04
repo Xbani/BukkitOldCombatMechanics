@@ -55,7 +55,7 @@ public class ModulePlayerKnockback extends OCMModule {
     private boolean netheriteKnockbackResistance;
 
     private final Map<String, KnockbackProfile> profiles = new LinkedHashMap<>();
-    private String activeProfileName = "legacy";
+    private String activeProfileName = "soup";
     private KnockbackProfile activeProfile;
 
     // Knockback override for the next PlayerVelocityEvent.
@@ -100,7 +100,7 @@ public class ModulePlayerKnockback extends OCMModule {
         ensureDefaultProfiles();
 
         // 3. Resolve active profile name
-        String configuredProfile = module().getString("active-profile", "legacy").toLowerCase(Locale.ROOT);
+        String configuredProfile = module().getString("active-profile", "soup").toLowerCase(Locale.ROOT);
         if (!profiles.containsKey(configuredProfile)) {
             // Backwards compatibility with flat config if profile is missing
             final double h = module().getDouble("knockback-horizontal", 0.4);
