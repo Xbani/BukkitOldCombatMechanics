@@ -207,7 +207,14 @@ public class PaperSwordBlocking {
         } catch (NoSuchMethodException ignored) {
         }
         nmsPatchGet = patchGet;
-        nmsPatchEntrySet = lookup.unreflect(nmsPatch.getMethod("entrySet"));
+        MethodHandle patchEntrySet;
+        try {
+            patchEntrySet = lookup.unreflect(nmsPatch.getMethod("entrySet"));
+        } catch (NoSuchMethodException ignored) {
+            // Paper 26.3 removed DataComponentPatch#entrySet() and exposes the backing map instead.
+            patchEntrySet = lookup.unreflectGetter(nmsPatch.getField("map"));
+        }
+        nmsPatchEntrySet = patchEntrySet;
 
         // Detect sword blocking via active item use:
         // player.getUseItem().is(ItemTags.SWORDS)
@@ -467,7 +474,10 @@ public class PaperSwordBlocking {
                 if (!(entry instanceof Optional)) return false;
                 return ((Optional<?>) entry).isPresent();
             }
-            final Object entries = nmsPatchEntrySet.invoke(patch);
+            final Object entriesObject = nmsPatchEntrySet.invoke(patch);
+            final Object entries = entriesObject instanceof Map
+                ? ((Map<?, ?>) entriesObject).entrySet()
+                : entriesObject;
             if (!(entries instanceof Set)) return false;
             for (final Object entryObject : (Set<?>) entries) {
                 if (!(entryObject instanceof Map.Entry)) continue;
