@@ -360,6 +360,46 @@ public class ModuleOldPotionEffects extends OCMModule {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onInstantDamagePotion(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        if (!isEnabled(event.getEntity().getWorld())) return;
+        if (event.getCause() != org.bukkit.event.entity.EntityDamageEvent.DamageCause.MAGIC) return;
+
+        boolean isInstantDamage = false;
+        if (event.getDamager() instanceof org.bukkit.entity.ThrownPotion) {
+            org.bukkit.entity.ThrownPotion potion = (org.bukkit.entity.ThrownPotion) event.getDamager();
+            for (PotionEffect effect : potion.getEffects()) {
+                if (PotionEffectType.INSTANT_DAMAGE.equals(effect.getType())) {
+                    isInstantDamage = true;
+                    break;
+                }
+            }
+        } else if (event.getDamager() instanceof org.bukkit.entity.AreaEffectCloud) {
+            org.bukkit.entity.AreaEffectCloud cloud = (org.bukkit.entity.AreaEffectCloud) event.getDamager();
+            for (PotionEffect effect : cloud.getCustomEffects()) {
+                if (PotionEffectType.INSTANT_DAMAGE.equals(effect.getType())) {
+                    isInstantDamage = true;
+                    break;
+                }
+            }
+            if (!isInstantDamage && cloud.getBasePotionType() != null) {
+                for (PotionEffect effect : cloud.getBasePotionType().getPotionEffects()) {
+                    if (PotionEffectType.INSTANT_DAMAGE.equals(effect.getType())) {
+                        isInstantDamage = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (isInstantDamage) {
+            double currentDamage = event.getDamage();
+            // Nerf instant damage potion from 6 hearts (12 HP) to 4 hearts (8 HP) max, scaling splash proportionally
+            double nerfedDamage = Math.min(8.0, currentDamage * (8.0 / 12.0));
+            event.setDamage(nerfedDamage);
+        }
+    }
+
     private Integer getPotionDuration(PotionKey potionKey, boolean splash) {
         final PotionDurations potionDurations = durations.get(potionKey);
         if (potionDurations == null) return null;

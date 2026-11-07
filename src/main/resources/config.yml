@@ -21,13 +21,13 @@ always_enabled_modules:
   - "fishing-rod-velocity"
   - "projectile-knockback"
   - "disable-crafting"
-  - "update-checker"
   - "old-brewing-stand"
   - "disable-enderpearl-cooldown"
 
 disabled_modules:
   # Modules listed here are always disabled, regardless of modeset.
   # Of course, disabling a module which disables something will enable that something!
+  - "update-checker"
   - "disable-offhand"
   - "disable-sword-sweep-particles"
   - "disable-attack-sounds"
@@ -622,7 +622,7 @@ update-checker:
   # The update is applied on the next restart/reload of the server
   # Auto update is disabled if Spigot version is below 1.18.1 and force-below-1-18-1-config-upgrade is false
   # This is to prevent accidentally resetting the config
-  auto-update: true
+  auto-update: false
 
 # Whether to force config upgrade even in Spigot versions below 1.18.1
 # This is not advised, as all the comments would be removed
