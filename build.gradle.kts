@@ -91,7 +91,7 @@ repositories {
 }
 
 group = "kernitus.plugin.OldCombatMechanics"
-version = "2.5.1" // x-release-please-version
+version = "2.5.2" // x-release-please-version
 description = "OldCombatMechanics"
 
 java {
@@ -154,7 +154,7 @@ dependencies {
     // JSR-305 annotations (javax.annotation.Nullable)
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
     // PacketEvents
-    implementation("com.github.retrooper:packetevents-spigot:2.14.0")
+    implementation("com.github.retrooper:packetevents-spigot:2.15.1")
     // XSeries
     implementation("com.github.cryptomorin:XSeries:13.7.1")
 
