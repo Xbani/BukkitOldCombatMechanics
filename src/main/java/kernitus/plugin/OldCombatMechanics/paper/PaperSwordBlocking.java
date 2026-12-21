@@ -26,7 +26,7 @@ import org.bukkit.inventory.PlayerInventory;
  */
 public class PaperSwordBlocking {
 
-    private static final float BLOCK_CONSUME_SECONDS = 1.6f;
+    private static final float BLOCK_CONSUME_SECONDS = 72000.0f;
 
     private final MethodHandle nmsApplyComponents;
     private final MethodHandle nmsSetComponent;
@@ -64,13 +64,26 @@ public class PaperSwordBlocking {
     private final Object nmsSwordTag;
 
     public PaperSwordBlocking() throws Exception {
-        // Build the NMS consumable component: Consumable.builder().consumeSeconds(MAX).animation(BLOCK).build()
+        // Build the NMS consumable component: Consumable.builder().consumeSeconds(BLOCK_CONSUME_SECONDS).hasConsumeParticles(false).animation(BLOCK).build()
         final Class<?> nmsConsumable = Class.forName("net.minecraft.world.item.component.Consumable");
         final Object nmsConsumableBuilder = nmsConsumable.getMethod("builder").invoke(null);
         final Class<?> nmsUseAnim = Class.forName("net.minecraft.world.item.ItemUseAnimation");
         final Object nmsBlockAnim = nmsUseAnim.getField("BLOCK").get(null);
-        final Object nmsConsumableValue = nmsConsumableBuilder.getClass().getMethod("consumeSeconds", float.class)
-            .invoke(nmsConsumableBuilder, Float.MAX_VALUE);
+        Object nmsConsumableValue = nmsConsumableBuilder.getClass().getMethod("consumeSeconds", float.class)
+            .invoke(nmsConsumableBuilder, BLOCK_CONSUME_SECONDS);
+        try {
+            nmsConsumableValue = nmsConsumableValue.getClass().getMethod("hasConsumeParticles", boolean.class)
+                .invoke(nmsConsumableValue, false);
+        } catch (Throwable ignored) {
+        }
+        try {
+            final Class<?> soundHolderClass = Class.forName("net.minecraft.core.Holder");
+            final Class<?> soundEventsClass = Class.forName("net.minecraft.sounds.SoundEvents");
+            final Object shieldBlockSound = soundEventsClass.getField("SHIELD_BLOCK").get(null);
+            nmsConsumableValue = nmsConsumableValue.getClass().getMethod("sound", soundHolderClass)
+                .invoke(nmsConsumableValue, shieldBlockSound);
+        } catch (Throwable ignored) {
+        }
         final Object nmsConsumableValue2 = nmsConsumableValue.getClass().getMethod("animation", nmsUseAnim)
             .invoke(nmsConsumableValue, nmsBlockAnim);
         final Object consumableComponent = nmsConsumableValue2.getClass().getMethod("build").invoke(nmsConsumableValue2);
@@ -118,14 +131,8 @@ public class PaperSwordBlocking {
             final Class<?> paperDataComponentTypes = Class.forName("io.papermc.paper.datacomponent.DataComponentTypes");
             consumableTypePaper = paperDataComponentTypes.getField("CONSUMABLE").get(null);
 
-            final Method getData = paperItemStack.getMethod("getData", paperDataComponentTypeValued);
-            final Object bread = new ItemStack(Material.BREAD);
-            baseConsumablePaper = getData.invoke(bread, consumableTypePaper);
             useAnimClass = Class.forName("io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation");
             blockAnimation = useAnimClass.getField("BLOCK").get(null);
-            if (baseConsumablePaper != null) {
-                baseConsumableToBuilder = baseConsumablePaper.getClass().getMethod("toBuilder");
-            }
             final Class<?> paperConsumable = Class.forName("io.papermc.paper.datacomponent.item.Consumable");
             consumableBuilderFactory = paperConsumable.getMethod("consumable");
 
@@ -207,7 +214,14 @@ public class PaperSwordBlocking {
         } catch (NoSuchMethodException ignored) {
         }
         nmsPatchGet = patchGet;
-        nmsPatchEntrySet = lookup.unreflect(nmsPatch.getMethod("entrySet"));
+        MethodHandle patchEntrySet;
+        try {
+            patchEntrySet = lookup.unreflect(nmsPatch.getMethod("entrySet"));
+        } catch (NoSuchMethodException ignored) {
+            // Paper 26.3 removed DataComponentPatch#entrySet() and exposes the backing map instead.
+            patchEntrySet = lookup.unreflectGetter(nmsPatch.getField("map"));
+        }
+        nmsPatchEntrySet = patchEntrySet;
 
         // Detect sword blocking via active item use:
         // player.getUseItem().is(ItemTags.SWORDS)
@@ -467,7 +481,10 @@ public class PaperSwordBlocking {
                 if (!(entry instanceof Optional)) return false;
                 return ((Optional<?>) entry).isPresent();
             }
-            final Object entries = nmsPatchEntrySet.invoke(patch);
+            final Object entriesObject = nmsPatchEntrySet.invoke(patch);
+            final Object entries = entriesObject instanceof Map
+                ? ((Map<?, ?>) entriesObject).entrySet()
+                : entriesObject;
             if (!(entries instanceof Set)) return false;
             for (final Object entryObject : (Set<?>) entries) {
                 if (!(entryObject instanceof Map.Entry)) continue;
@@ -538,8 +555,19 @@ public class PaperSwordBlocking {
             }
             if (builder == null) return null;
             Object configured = builder;
-            if (!fromBase) {
+            try {
                 configured = configured.getClass().getMethod("consumeSeconds", float.class).invoke(configured, BLOCK_CONSUME_SECONDS);
+            } catch (Throwable ignored) {
+            }
+            try {
+                configured = configured.getClass().getMethod("hasConsumeParticles", boolean.class).invoke(configured, false);
+            } catch (Throwable ignored) {
+            }
+            try {
+                final Class<?> keyClass = Class.forName("net.kyori.adventure.key.Key");
+                final Object blockSound = keyClass.getMethod("key", String.class).invoke(null, "minecraft:item.shield.block");
+                configured = configured.getClass().getMethod("sound", keyClass).invoke(configured, blockSound);
+            } catch (Throwable ignored) {
             }
             final Object withAnim = configured.getClass().getMethod("animation", paperUseAnimClass).invoke(configured, paperBlockAnimation);
             return withAnim;

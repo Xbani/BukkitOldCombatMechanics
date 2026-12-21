@@ -21,13 +21,13 @@ always_enabled_modules:
   - "fishing-rod-velocity"
   - "projectile-knockback"
   - "disable-crafting"
-  - "update-checker"
   - "old-brewing-stand"
   - "disable-enderpearl-cooldown"
 
 disabled_modules:
   # Modules listed here are always disabled, regardless of modeset.
   # Of course, disabling a module which disables something will enable that something!
+  - "update-checker"
   - "disable-offhand"
   - "disable-sword-sweep-particles"
   - "disable-attack-sounds"
@@ -84,6 +84,14 @@ mode-messages:
   no-permission-modeset: "&cYou do not have permission to use that modeset!"
   invalid-player: "&cPlease specify a valid player!"
   mode-set: "&2Set modeset to &7%s"
+
+knockback-messages:
+  current-profile: "&bCurrent knockback profile: &7%s"
+  profile-set: "&2Set active knockback profile to &7%s"
+  invalid-profile: "&cPlease specify a valid knockback profile! Available: &7%s"
+  usage: "&eYou can use &c/ocm knockback <profile>&e to change the knockback profile (Available: &7%s&e)"
+  details-line1: "&8» &7Horizontal: &e%s &8| &7Vertical: &e%s &8| &7Vertical Limit: &e%s"
+  details-line2: "&8» &7Extra-Horizontal: &e%s &8| &7Extra-Vertical: &e%s"
 
 # ########################
 # COMBAT MODULE SETTINGS
@@ -144,6 +152,8 @@ old-tool-damage:
   # Damage values are in 1.9+ "actual damage" terms (1 damage = half a heart).
   # In 1.8, the client tooltip showed "+X Attack Damage", where X = (actual_damage - 1) because the base unarmed damage is 1.
   damages:
+    # Spears are capped after charge, critical, potion and enchantment bonuses
+    # to the configured sword damage for the same material.
     # Axe damages
     GOLD_AXE: 4
     WOOD_AXE: 4
@@ -271,35 +281,58 @@ disable-sword-sweep-particles:
 # ########################
 
 old-player-knockback:
-  # This is to change knockback players receive from attacks.  Default values are as in 1.8.
-  #
-  # Practice servers tend to use lower knockback, for example:
-  # knockback-horizontal: 0.35
-  # knockback-vertical: 0.35
-  # knockback-vertical-limit: 0.4
-  # knockback-extra-horizontal: 0.425
-  # knockback-extra-vertical: 0.085
-  #
-  # Minigame servers use higher vertical knockback and lower horizontal knockback, exact values are unknown.
-  # Horizontal knockback is reduced by 40% for every successful attack by the player, with no limit
-  # Increase to make clicking more important, decrease to make it less important
-  knockback-horizontal: 0.4
-  # Vertical knockback is not reduced by clicking faster
-  # Increase to make clicking less important, decrease to make clicking more important
-  knockback-vertical: 0.4
-  # Vertical knockback limit is applied after base vertical knockback
-  # This limit can be exceeded by sprint hitting or knockback enchantments, from the extra vertical knockback
-  knockback-vertical-limit: 0.4
-  # Extra horizontal knockback is applied for each level of knockback enchant, and for sprinting
-  # Increase to make sprint resetting (w-tapping) more important, decrease to make it less important
-  # Increase to make clicking more important, decrease to make clicking less important
-  knockback-extra-horizontal: 0.5
-  # Extra vertical knockback is applied for each level of knockback enchant, and for sprinting
-  # Increase to make sprint resetting (w-tapping) more important, decrease to make it less important
-  # Increase to make clicking less important, decrease to make clicking more important
-  knockback-extra-vertical: 0.1
-  # Should knockback resistance be enabled? (e.g. netherite armour knockback resistance)
+  # Active knockback profile to use by default.
+  # Can be switched dynamically in-game with /ocm knockback <profile>
+  active-profile: "soup"
+
+  # Whether knockback resistance should be enabled (e.g. netherite armour knockback resistance)
   enable-knockback-resistance: false
+
+  # Predefined and custom knockback profiles
+  profiles:
+    legacy:
+      knockback-horizontal: 0.4
+      knockback-vertical: 0.4
+      knockback-vertical-limit: 0.4
+      knockback-extra-horizontal: 0.5
+      knockback-extra-vertical: 0.1
+    soup:
+      knockback-horizontal: 0.5274
+      knockback-vertical: 0.361375
+      knockback-vertical-limit: 0.4
+      knockback-extra-horizontal: 0.327
+      knockback-extra-vertical: 0.0
+    combo:
+      knockback-horizontal: 0.36
+      knockback-vertical: 0.32
+      knockback-vertical-limit: 0.36
+      knockback-extra-horizontal: 0.42
+      knockback-extra-vertical: 0.05
+    potpvp:
+      knockback-horizontal: 0.46
+      knockback-vertical: 0.38
+      knockback-vertical-limit: 0.39
+      knockback-extra-horizontal: 0.45
+      knockback-extra-vertical: 0.08
+    sumo:
+      knockback-horizontal: 0.56
+      knockback-vertical: 0.34
+      knockback-vertical-limit: 0.38
+      knockback-extra-horizontal: 0.62
+      knockback-extra-vertical: 0.04
+    minigame:
+      knockback-horizontal: 0.38
+      knockback-vertical: 0.44
+      knockback-vertical-limit: 0.45
+      knockback-extra-horizontal: 0.48
+      knockback-extra-vertical: 0.12
+
+  # Fallback flat values if profiles are not used
+  knockback-horizontal: 0.4
+  knockback-vertical: 0.4
+  knockback-vertical-limit: 0.4
+  knockback-extra-horizontal: 0.5
+  knockback-extra-vertical: 0.1
 
 old-fishing-knockback:
   # This is to make the knockback of players when they get hit by a fishing bobber the same as it was in pre-1.9
@@ -589,7 +622,7 @@ update-checker:
   # The update is applied on the next restart/reload of the server
   # Auto update is disabled if Spigot version is below 1.18.1 and force-below-1-18-1-config-upgrade is false
   # This is to prevent accidentally resetting the config
-  auto-update: true
+  auto-update: false
 
 # Whether to force config upgrade even in Spigot versions below 1.18.1
 # This is not advised, as all the comments would be removed

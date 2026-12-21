@@ -5,6 +5,9 @@
  */
 package kernitus.plugin.OldCombatMechanics.commands;
 
+import kernitus.plugin.OldCombatMechanics.ModuleLoader;
+import kernitus.plugin.OldCombatMechanics.module.ModulePlayerKnockback;
+import kernitus.plugin.OldCombatMechanics.module.OCMModule;
 import kernitus.plugin.OldCombatMechanics.utilities.Config;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -17,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import static kernitus.plugin.OldCombatMechanics.commands.OCMCommandHandler.Subcommand;
@@ -33,7 +37,7 @@ public class OCMCommandCompleter implements TabCompleter {
 
         if (args.length < 2) {
             completions.addAll(Arrays.stream(Subcommand.values())
-                    .filter(arg -> arg.toString().startsWith(args[0]))
+                    .filter(arg -> arg.toString().startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .filter(arg -> OCMCommandHandler.checkPermissions(sender, arg))
                     .map(Enum::toString).collect(Collectors.toList()));
         } else if (args[0].equalsIgnoreCase(Subcommand.mode.toString())) {
@@ -45,21 +49,31 @@ public class OCMCommandCompleter implements TabCompleter {
                         completions.addAll(
                                 Config.getAllowedModesets((Player) sender)
                                         .stream()
-                                        .filter(ms -> ms.startsWith(args[1]))
+                                        .filter(ms -> ms.startsWith(args[1].toLowerCase(Locale.ROOT)))
                                         .collect(Collectors.toList()));
                     } else {
                         completions.addAll(Config.getModesets().keySet().stream()
-                                .filter(ms -> ms.startsWith(args[1]))
+                                .filter(ms -> ms.startsWith(args[1].toLowerCase(Locale.ROOT)))
                                 .collect(Collectors.toList()));
                     }
                 }
             } else if (sender.hasPermission("oldcombatmechanics.mode.others")) {
                 completions.addAll(Bukkit.getOnlinePlayers().stream()
                         .map(Player::getName)
-                        .filter(arg -> arg.startsWith(args[2]))
+                        .filter(arg -> arg.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
                         .collect(Collectors.toList()));
             }
-
+        } else if (args[0].equalsIgnoreCase("knockback") || args[0].equalsIgnoreCase("kb")) {
+            if (args.length == 2 && sender.hasPermission("oldcombatmechanics.knockback")) {
+                final OCMModule module = ModuleLoader.getConfigurableModule("old-player-knockback");
+                if (module instanceof ModulePlayerKnockback) {
+                    final ModulePlayerKnockback kbModule = (ModulePlayerKnockback) module;
+                    final String prefix = args[1].toLowerCase(Locale.ROOT);
+                    completions.addAll(kbModule.getAvailableProfileNames().stream()
+                            .filter(name -> name.startsWith(prefix))
+                            .collect(Collectors.toList()));
+                }
+            }
         }
 
         return completions;

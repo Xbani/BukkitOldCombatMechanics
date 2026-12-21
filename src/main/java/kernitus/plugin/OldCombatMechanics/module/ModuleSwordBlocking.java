@@ -221,38 +221,7 @@ public class ModuleSwordBlocking extends OCMModule {
     private boolean supportsPaperAnimation(Player player) {
         if (!paperSupported || paperAdapter == null) return false;
         if (player == null) return false;
-        if (!isPaperAnimationEnabled()) return false;
-        if (minClientVersion == null) return false;
-        try {
-            if (packetEventsGetAPI == null || packetEventsGetPlayerManager == null || packetEventsGetClientVersion == null || packetEventsIsOlderThan == null) {
-                return false;
-            }
-            final Object api = packetEventsGetAPI.invoke(null);
-            if (api == null) return false;
-            final Object playerManager = packetEventsGetPlayerManager.invoke(api);
-            if (playerManager == null) return false;
-            Object clientVersion = packetEventsGetClientVersion.invoke(playerManager, player);
-            if (clientVersion == null && packetEventsGetUser != null && packetEventsUserGetClientVersion != null) {
-                final Object user = packetEventsGetUser.invoke(playerManager, player);
-                if (user != null) {
-                    clientVersion = packetEventsUserGetClientVersion.invoke(user);
-                }
-            }
-            if (clientVersion == null) return true;
-            if (isUnknownClientVersion(clientVersion)) {
-                // During very early login or synthetic test players, PacketEvents may not have a User yet.
-                // Keep animation support in that case to avoid regressing normal modern-client behaviour.
-                if (packetEventsGetUser != null) {
-                    final Object user = packetEventsGetUser.invoke(playerManager, player);
-                    if (user == null) return true;
-                }
-                return false;
-            }
-            final Object older = packetEventsIsOlderThan.invoke(clientVersion, minClientVersion);
-            return !(older instanceof Boolean && (Boolean) older);
-        } catch (Throwable ignored) {
-            return false;
-        }
+        return isPaperAnimationEnabled();
     }
 
     private boolean isPaperDataComponentApiPresent() {
@@ -374,30 +343,7 @@ public class ModuleSwordBlocking extends OCMModule {
             return;
         }
 
-        if (stripConsumable(mainHandItem)) {
-            inventory.setItemInMainHand(mainHandItem);
-        }
-
-        final UUID id = player.getUniqueId();
-
-        if (!isPlayerBlocking(player)) {
-            if (hasShield(inventory)) return;
-            debug("Storing " + offHandItem, player);
-            storedItems.put(id, offHandItem);
-
-            inventory.setItemInOffHand(createTemporaryLegacyShield());
-            // Force an inventory update to avoid ghost items
-            player.updateInventory();
-            // Best-effort: ask the server to start using the offhand item so blocking becomes visible immediately
-            // (and works for fake players / synthetic events). If the API is not present, we fall back silently.
-            startUsingItemIfSupported(player, EquipmentSlot.OFF_HAND);
-            startUsingItemNmsIfSupported(player, true);
-        }
-        // Legacy path: per-player state is required because we temporarily equip a shield. We restore the
-        // original offhand item once the player stops blocking or after a configurable delay.
-        scheduleLegacyRestore(player);
-
-        applyConsumableComponent(player, mainHandItem);
+        startUsingMainHandIfSupported(player);
     }
 
     @EventHandler
@@ -1056,6 +1002,24 @@ public class ModuleSwordBlocking extends OCMModule {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onWorldChange(PlayerChangedWorldEvent event) {
             stripConsumableState(event.getPlayer(), true);
+        }
+
+        @EventHandler(priority = EventPriority.LOWEST)
+        public void onItemConsume(org.bukkit.event.player.PlayerItemConsumeEvent event) {
+            final ItemStack item = event.getItem();
+            if (item != null && isHoldingSword(item.getType())) {
+                event.setCancelled(true);
+                event.getPlayer().updateInventory();
+            }
+        }
+
+        @EventHandler(priority = EventPriority.HIGHEST)
+        public void onItemConsumeHighest(org.bukkit.event.player.PlayerItemConsumeEvent event) {
+            final ItemStack item = event.getItem();
+            if (item != null && isHoldingSword(item.getType())) {
+                event.setCancelled(true);
+                event.getPlayer().updateInventory();
+            }
         }
     }
 

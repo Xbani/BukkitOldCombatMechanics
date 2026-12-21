@@ -91,7 +91,7 @@ repositories {
 }
 
 group = "kernitus.plugin.OldCombatMechanics"
-version = "2.5.1" // x-release-please-version
+version = "2.5.2" // x-release-please-version
 description = "OldCombatMechanics"
 
 java {
@@ -154,7 +154,7 @@ dependencies {
     // JSR-305 annotations (javax.annotation.Nullable)
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
     // PacketEvents
-    implementation("com.github.retrooper:packetevents-spigot:2.13.0")
+    implementation("com.github.retrooper:packetevents-spigot:2.15.1")
     // XSeries
     implementation("com.github.cryptomorin:XSeries:13.7.1")
 
@@ -328,6 +328,8 @@ val apiSmokeTestJarTask =
 
 val integrationTestMinecraftVersion =
     (findProperty("integrationTestMinecraftVersion") as String?) ?: "1.19.2"
+val integrationTestServerPort =
+    (findProperty("integrationTestServerPort") as String?)?.toInt() ?: 25575
 
 val defaultIntegrationTestVersions =
     listOf(integrationTestMinecraftVersion, "26.1.2", "1.21.11", "1.12", "1.9.4")
@@ -594,6 +596,7 @@ for (version in integrationTestVersions) {
         tasks.register<WriteProperties>("writeProperties$suffix") {
             encoding = "UTF-8"
             property("online-mode", false)
+            property("server-port", integrationTestServerPort)
             destinationFile.set(runDir.resolve("server.properties"))
         }
 

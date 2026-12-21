@@ -214,6 +214,11 @@ public class EntityDamageByEntityListener extends OCMModule {
             newDamage += enchantmentDamage;
             debug("Mob " + e.getMobEnchantmentsDamage() + " Sharp: " + e.getSharpnessDamage() + " Scaled: " + enchantmentDamage, damager);
 
+            if (newDamage > e.getMaximumAttackDamage()) {
+                debug("Capping attack damage from " + newDamage + " to " + e.getMaximumAttackDamage(), damager);
+                newDamage = e.getMaximumAttackDamage();
+            }
+
             // Paper sword blocking (consumable-based, no shield)
             final ModuleSwordBlocking swordBlocking = ModuleSwordBlocking.getInstance();
             double paperBlockReduction = 0;

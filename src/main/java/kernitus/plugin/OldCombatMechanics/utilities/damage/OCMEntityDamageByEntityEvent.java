@@ -53,6 +53,7 @@ public class OCMEntityDamageByEntityEvent extends Event implements Cancellable {
 
     private double baseDamage = 0, mobEnchantmentsDamage = 0, sharpnessDamage = 0, criticalMultiplier = 1;
     private double strengthModifier = 0, weaknessModifier = 0;
+    private double maximumAttackDamage = Double.POSITIVE_INFINITY;
 
     // In 1.9 strength modifier is an addend, in 1.8 it is a multiplier and addend (+130%)
     private boolean isStrengthModifierMultiplier = false;
@@ -365,6 +366,14 @@ public class OCMEntityDamageByEntityEvent extends Event implements Cancellable {
 
     public void setCriticalMultiplier(double criticalMultiplier) {
         this.criticalMultiplier = criticalMultiplier;
+    }
+
+    public double getMaximumAttackDamage() {
+        return maximumAttackDamage;
+    }
+
+    public void setMaximumAttackDamage(double maximumAttackDamage) {
+        this.maximumAttackDamage = maximumAttackDamage;
     }
 
     @Override
